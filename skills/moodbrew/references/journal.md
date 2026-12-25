@@ -1,6 +1,6 @@
 # Portable journal / coffee history
 
-**Never promise invisible persistence**. The portable `coffee-journal.schema.json` is the source of truth when uploaded. A user message or the current chat can be treated as a *candidate* entry, not an externally saved record. Log entries should come from the user's own actual experience, not generated tasting notes.
+**Never promise invisible persistence**. The verified private Sheets Journal is authoritative when connected; the portable `coffee-journal.schema.json` is the interchange and offline source. Follow `persistent-memory.md`. A user message or the current chat can be treated as a *candidate* entry, not an externally saved record. Log entries should come from the user's own actual experience, not generated tasting notes.
 
 ## Suggested conversation
 
@@ -14,7 +14,7 @@
 
 ```
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "profile": {"display_name": null, "preferences": {}, "updated_at": null},
   "entries": [
     {
@@ -29,14 +29,14 @@
 }
 ```
 
-`ratings` keys have 1–5 scales (null for unknown). `finish` denotes duration; `notes` and `finish_character` denote quality. For unknown farm do not populate it. Dates should not silently assume the user's locale/time zone; if user says "今天" use known local date when available, otherwise ask or leave explicit date unfilled until confirmed. Venue and precise locations are optional; don't collect them unprompted. Photos are *not* stored in this JSON by default.
+Optional `ratings.smoothness` (1–5 or null) and `liking` (user's verbatim reaction or null) are supported in 1.1.0. Never infer liking from intensity. `ratings` keys have 1–5 scales (null for unknown). `finish` denotes duration; `notes` and `finish_character` denote quality. For unknown farm do not populate it. Dates should not silently assume the user's locale/time zone; if user says "今天" use known local date when available, otherwise ask or leave explicit date unfilled until confirmed. Venue and precise locations are optional; don't collect them unprompted. Photos are *not* stored in this JSON by default.
 
 ## History analysis
 
-When asked "我之前喝过什么" and a journal is present, present dated timeline in descending order, **only** real entries; include number, place/bean, mood and standout impression. If no diary available say "目前这段对话里能确定的是...; 其他历史需要你导入咖啡档案". Never conjure old logs from memory.
+When asked "我之前喝过什么" and a journal is present or the verified private store is connected, present dated timeline in descending order, **only** real entries; include number, place/bean, mood and standout impression. If no diary available say "目前这段对话里能确定的是...; 其他历史需要你导入咖啡档案". Never conjure old logs from memory.
 
 For taste portrait: count total *tasted* entries, report evidence strength (1–2 tentative, 3–5 emerging, >5 broader sample but still personal), preferences (liked/disliked), flavor axes, comfort zone and novelty. Avoid inferring a stable personality type or medical mood trajectory. When novel recommendations are requested, respect restrictions, use already tried origins as a negative signal only if user wants something different, and explain what is new.
 
 ## Privacy and retention
 
-This plugin does not have a database. Diary exports are kept wherever the user saves them. Advise not to commit private diary, identifiable locations, photos, or emotional notes to **public GitHub**. Users own logs and can edit/delete JSON backups. Never say data is encrypted, synchronized, backed up, or permanently saved by this skill unless those operations actually occurred.
+The optional connected private Sheets store is persistent; there is no independent server or automatic background sync. Diary exports are kept wherever the user saves them. Advise not to commit private diary, identifiable locations, photos, or emotional notes to **public GitHub**. Users own logs and can edit/delete JSON backups. Never say data is encrypted, synchronized, backed up, or permanently saved by this skill unless those operations actually occurred.

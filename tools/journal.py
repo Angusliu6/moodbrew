@@ -19,12 +19,12 @@ import os
 from pathlib import Path
 import tempfile
 
-AXES = {"sweetness", "acidity", "bitterness", "body", "finish", "after_sweetness", "aroma", "overall"}
+AXES = {"sweetness", "acidity", "bitterness", "body", "finish", "after_sweetness", "aroma", "overall", "smoothness"}
 STATUSES = {"planned", "ordered", "tasted"}
 
 
 def empty_journal():
-    return {"schema_version": "1.0.0", "profile": {"display_name": None, "preferences": {}, "updated_at": None}, "entries": []}
+    return {"schema_version": "1.1.0", "profile": {"display_name": None, "preferences": {}, "updated_at": None}, "entries": []}
 
 
 def validate_entry(entry):
@@ -56,6 +56,8 @@ def validate_entry(entry):
                 raise ValueError(f"unknown rating axis: {key}")
             if value is not None and (type(value) is not int or not 1 <= value <= 5):
                 raise ValueError(f"rating {key} must be integer 1..5 or null")
+    if entry.get("liking") is not None and not isinstance(entry["liking"], str):
+        raise ValueError("liking must be a string or null")
     for field in ("brew", "mood"):
         if field in entry and not isinstance(entry[field], dict):
             raise ValueError(f"{field} must be object")
@@ -63,8 +65,8 @@ def validate_entry(entry):
 
 
 def validate_journal(data):
-    if not isinstance(data, dict) or data.get("schema_version") != "1.0.0":
-        raise ValueError("unsupported or missing schema_version (expected 1.0.0)")
+    if not isinstance(data, dict) or data.get("schema_version") not in {"1.0.0", "1.1.0"}:
+        raise ValueError("unsupported or missing schema_version (expected 1.0.0 or 1.1.0)")
     if not isinstance(data.get("entries"), list):
         raise ValueError("entries must be an array")
     seen = set()
@@ -103,6 +105,7 @@ def add_entry(journal_path, entry_path):
         entry = validate_entry(json.load(f))
     if any(item["entry_id"] == entry["entry_id"] for item in journal["entries"]):
         raise ValueError("entry_id already exists; no data changed")
+    journal["schema_version"] = "1.1.0"
     journal["entries"].append(entry)
     validate_journal(journal)
     atomic_write(journal_path, journal)

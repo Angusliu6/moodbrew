@@ -20,7 +20,7 @@ Example: “I feel contemplative and want a full-bodied black coffee with a long
 
 ## Data truthfulness and privacy
 
-**The skills-only plugin has no persistent database or cloud sync.** Asking it to “remember this coffee” can produce an entry for export; reliable cross-conversation history requires bringing your saved journal back into chat, or an independently available recorded source. Do not put real people’s mood logs, precise locations or images in public GitHub. All bundled journal examples are fictitious.
+**v0.2.0 Persistent Memory Update:** an authorized, unshared Google Sheets workbook in the user's Drive can be the cross-session source of truth. Read before append, deduplicate by stable ID, verify write-back, rebuild the profile and snapshot privately. No independent server or background sync. If unavailable, use portable JSON; never claim a save that did not occur. See [storage protocol](skills/moodbrew/references/persistent-memory.md). Do not publish private logs, storage IDs or images on GitHub. All examples are synthetic.
 
 Optional offline CLI (Python standard library only):
 
